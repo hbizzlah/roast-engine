@@ -79,11 +79,53 @@
   };
   const LEVEL_NAME = {1:'Mild',2:'Medium',3:'Savage',4:'Unhinged'};
 
+  /* ---------- yo mama mode ---------- */
+  const MAMA_TAME = [
+    'yo mama so old, her first car came with a horse.',
+    'yo mama so slow, the sat-nav said “recalculating” out of pity.',
+    'yo mama so confusing, Google Maps just replied “good luck.”',
+    'yo mama so chaotic, she gets road rage as a passenger.',
+    'yo mama so indecisive, she’s still choosing a lane from last Tuesday.',
+    'yo mama so old, she remembers when the M25 was a footpath.',
+    'yo mama so loud, the speed cameras flash just to get a word in.',
+    'yo mama so unlucky, every traffic light turns red out of spite.',
+    'yo mama packs so much, the boot filed for its own postcode.',
+    'yo mama so extra, she waves at the toll booth like it’s a fan.',
+    'yo mama so forgetful, she’s introduced herself to the same service station three times.',
+    'yo mama so dramatic, she does a U-turn for the storyline.',
+    'yo mama so old, her phone still has an aerial.',
+    'yo mama so slow, snails leave “we miss you” cards.',
+    'yo mama so chatty, the radio asked her to pipe down.',
+    'yo mama hums so much, Shazam gave up and went home.',
+    'yo mama so clumsy, she lost a thumb war to a glovebox.',
+    'yo mama so stubborn, the satnav lady quit and became a life coach.',
+  ];
+  const MAMA_SPICY = [
+    'yo mama so confusing, the satnav drove itself into the sea to escape.',
+    'yo mama so chaotic, France saw her coming and closed the border.',
+    'yo mama so old, the Eurotunnel was just two blokes and a shovel when she last used it.',
+    'yo mama so slow, we crossed into France, had lunch, and came back before she indicated.',
+    'yo mama so loud, the airbags deployed just to muffle her.',
+    'yo mama’s playlist so bad, the speakers requested a transfer to another vehicle.',
+    'yo mama so dramatic, she narrates roundabouts like a nature documentary.',
+    'yo mama so unlucky, even the spare tyre called in sick.',
+    'yo mama so stubborn, she argued with a red light until it apologised.',
+    'yo mama so extra, she packed a passport for the glovebox.',
+    'yo mama so confusing, the GPS started taking the scenic route to avoid her.',
+    'yo mama so chaotic, the car insurance went up just from her getting in.',
+  ];
+  function mamaPool(level){ return level <= 2 ? MAMA_TAME : MAMA_TAME.concat(MAMA_SPICY); }
+
   let lastRoast = '';
-  function roastFor(name, level){
-    const pool = ROASTS[level];
+  function roastFor(name, level, style){
     let out, guard = 0;
-    do { out = pick(pool)(T(name)); guard++; } while (out === lastRoast && guard < 8);
+    if (style === 'mama') {
+      const pool = mamaPool(level);
+      do { out = `${name}, ${pick(pool)}`; guard++; } while (out === lastRoast && guard < 8);
+    } else {
+      const pool = ROASTS[level];
+      do { out = pick(pool)(T(name)); guard++; } while (out === lastRoast && guard < 8);
+    }
     lastRoast = out;
     return out;
   }
@@ -97,6 +139,7 @@
   };
   let players = store.players;
   let scores = store.scores;
+  let style = localStorage.roastStyle || 'personal';
   let currentVictim = null;
   let battle = null;
 
@@ -137,6 +180,27 @@
       if(f<70) requestAnimationFrame(loop); else cx.clearRect(0,0,cv.width,cv.height);
     })();
   }
+  function flash(){ const f=$('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+
+  /* ambient rising embers */
+  const ev=$('#embers'), ex=ev.getContext('2d');
+  let embers=[];
+  function sizeEmbers(){ ev.width=innerWidth; ev.height=innerHeight;
+    embers=Array.from({length:Math.min(46,Math.round(innerWidth/9))},()=>newEmber(true)); }
+  function newEmber(seed){ return {
+    x:Math.random()*innerWidth, y:seed?Math.random()*innerHeight:innerHeight+10,
+    r:Math.random()*2.4+0.8, vy:-(Math.random()*0.7+0.25), drift:(Math.random()-0.5)*0.4,
+    a:Math.random()*0.5+0.2, hue:Math.random()<0.5?28:345 }; }
+  addEventListener('resize', sizeEmbers); sizeEmbers();
+  (function emberLoop(){
+    ex.clearRect(0,0,ev.width,ev.height);
+    embers.forEach(p=>{ p.y+=p.vy; p.x+=p.drift; p.a-=0.0012;
+      if(p.y<-10||p.a<=0){ Object.assign(p,newEmber(false)); }
+      ex.beginPath(); ex.arc(p.x,p.y,p.r,0,7);
+      ex.fillStyle=`hsla(${p.hue},100%,62%,${p.a})`; ex.shadowBlur=8; ex.shadowColor=`hsla(${p.hue},100%,60%,${p.a})`;
+      ex.fill(); });
+    requestAnimationFrame(emberLoop);
+  })();
 
   /* ---------- render ---------- */
   function renderPlayers(){
@@ -183,8 +247,8 @@
     $('#againBtn').classList.remove('hide');
     $('#victimName').textContent=name;
     const r=$('#roastText'); r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse');
-    r.textContent=roastFor(name, level());
-    addScore(name); airhorn(); buzz([40,30,80]); confetti();
+    r.textContent=roastFor(name, level(), style);
+    addScore(name); airhorn(); buzz([40,30,80]); flash(); confetti();
   }
 
   function spin(){
@@ -222,14 +286,19 @@
     battle.turn++;
     $('#bVictim').textContent=who;
     const r=$('#bRoast'); r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse');
-    r.textContent=roastFor(who, level());
-    buzz([30,20,60]); airhorn();
+    r.textContent=roastFor(who, level(), style);
+    buzz([30,20,60]); airhorn(); flash();
   }
 
   /* ---------- wire up ---------- */
   $('#addBtn').onclick=addName;
   $('#nameInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addName(); }});
   $('#savagery').addEventListener('input',e=>$('#savVal').textContent=LEVEL_NAME[e.target.value]);
+  $('#styleSeg').querySelectorAll('button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.style===style);
+    b.onclick=()=>{ style=b.dataset.style; localStorage.roastStyle=style;
+      $('#styleSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); };
+  });
   $('#spinBtn').onclick=spin;
   $('#quickBtn').onclick=quick;
   $('#battleBtn').onclick=startBattle;
@@ -237,7 +306,7 @@
   $('#bNextBtn').onclick=battleFire;
   $('#backBtn').onclick=showSetup;
   $('#ouchBtn').onclick=()=>{ confetti(); airhorn(); buzz([60,40,120]); };
-  $('#mehBtn').onclick=()=>{ buzz(20); $('#roastText').textContent='Tough crowd. '+roastFor(currentVictim, level()); };
+  $('#mehBtn').onclick=()=>{ buzz(20); $('#roastText').textContent='Tough crowd. '+roastFor(currentVictim, level(), style); };
   $('#winA').onclick=()=>{ confetti(); airhorn(); $('#bRoast').textContent='🏆 '+battle.a+' takes it. '+battle.b+' is still buffering.'; };
   $('#winB').onclick=()=>{ confetti(); airhorn(); $('#bRoast').textContent='🏆 '+battle.b+' takes it. '+battle.a+' is still buffering.'; };
 

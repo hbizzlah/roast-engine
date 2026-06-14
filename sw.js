@@ -1,5 +1,5 @@
 /* Roast Engine service worker — cache everything for offline use */
-const CACHE = 'roast-engine-v1';
+const CACHE = 'roast-engine-v2';
 const ASSETS = ['.', 'index.html', 'app.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
