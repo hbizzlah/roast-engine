@@ -69,6 +69,10 @@
   .seg{display:flex;gap:6px;background:rgba(0,0,0,.3);padding:6px;border-radius:16px;border:1px solid rgba(255,255,255,.12)}
   .seg button{flex:1;background:transparent;color:var(--muted);font-size:15px;padding:12px;border-radius:11px}
   .seg button.on{background:linear-gradient(135deg,var(--accent),var(--hot));color:#fff;box-shadow:0 6px 16px #ff3d6e55}
+  .vsel{width:100%;margin-top:10px;background:rgba(0,0,0,.35);color:var(--text);border:1.5px solid rgba(255,255,255,.14);
+    border-radius:13px;padding:13px 14px;font-size:16px;font-family:inherit;-webkit-appearance:none;appearance:none}
+  .patoisRow{display:flex;align-items:center;gap:11px;margin:12px 0 0;color:var(--text);font-size:16px;font-weight:700;text-transform:none;letter-spacing:0}
+  .patoisRow input{width:24px;height:24px;accent-color:var(--accent)}
 
   .savagery .sav-val{float:right;color:var(--accent2);font-weight:900;letter-spacing:.04em}
   input[type=range]{width:100%;height:30px;-webkit-appearance:none;background:transparent}
@@ -96,7 +100,7 @@
   .roast{font-size:24px;line-height:1.36;font-weight:800;margin:22px 6px;min-height:130px;
     display:flex;align-items:center;justify-content:center;text-shadow:0 2px 18px #0008}
   .reel{font-size:34px;font-weight:900;color:var(--accent2);height:46px;text-shadow:0 0 20px #ffb13d66}
-  .ouchbar{display:flex;gap:10px;justify-content:center;margin-top:6px}
+  .ouchbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
   .ouchbar button{font-size:15px;padding:12px 20px}
   .scorettl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:4px 0 10px;text-align:center}
   .score{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px}
@@ -141,6 +145,16 @@
       </div>
     </div>
 
+    <div class="card">
+      <label>Voice <span class="sav-val" id="voiceState">On</span></label>
+      <div class="seg" id="voiceSeg">
+        <button data-voice="on" class="on">🔊 Speak</button>
+        <button data-voice="off">🔇 Mute</button>
+      </div>
+      <select id="voiceSel" class="vsel"></select>
+      <label class="patoisRow"><input type="checkbox" id="patoisChk" checked> 🇯🇲 Patois flavour</label>
+    </div>
+
     <div class="card savagery">
       <label>Savagery <span class="sav-val" id="savVal">Medium</span></label>
       <input type="range" id="savagery" min="1" max="4" value="2" step="1">
@@ -165,6 +179,7 @@
         <div class="victim">Roasting<b id="victimName">—</b></div>
         <div class="roast" id="roastText"></div>
         <div class="ouchbar">
+          <button class="ghost" id="sayBtn">🔊 Say again</button>
           <button class="ghost" id="ouchBtn">😬 Ooooh +1</button>
           <button class="ghost" id="mehBtn">😐 Weak</button>
         </div>

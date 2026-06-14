@@ -202,6 +202,55 @@
     requestAnimationFrame(emberLoop);
   })();
 
+  /* ---------- text-to-speech (offline, system voices) ---------- */
+  const synth = window.speechSynthesis;
+  let voiceOn = localStorage.voiceOn !== 'off';
+  let patoisOn = localStorage.patoisOn !== 'off';
+  let voices = [], selectedVoice = null, ttsUnlocked = false;
+
+  const PATOIS = [
+    [/\byou're\b/gi,'yuh'],[/\byou are\b/gi,'yuh'],[/\byour\b/gi,'yuh'],[/\byou\b/gi,'yuh'],
+    [/\bthe\b/gi,'di'],[/\bthat\b/gi,'dat'],[/\bthis\b/gi,'dis'],[/\bthey\b/gi,'dem'],[/\bthem\b/gi,'dem'],
+    [/\bthere\b/gi,'deh'],[/\bwith\b/gi,'wid'],[/\bnothing\b/gi,'nuttin'],[/\blittle\b/gi,'likkle'],
+    [/\bfriend\b/gi,'bredren'],[/\bunderstand\b/gi,'overstand'],[/\bvery\b/gi,'whole heap a'],
+  ];
+  const PRE = ['Eh, ','Listen nuh, ','Mi a tell yuh, ','Cho, ','Bwoy, '];
+  const SUF = [' — ya done know!',' seen?',' mon!',' big up yuhself!',' easy nuh.'];
+  function patois(t){
+    let s = t; PATOIS.forEach(([re,w]) => s = s.replace(re,w));
+    return pick(PRE) + s.replace(/[.!]$/,'') + pick(SUF);
+  }
+
+  function loadVoices(){
+    if(!synth) return;
+    voices = synth.getVoices().filter(v => /^en/i.test(v.lang));
+    const sel = $('#voiceSel'); if(!sel) return;
+    sel.innerHTML = voices.map((v,i) => `<option value="${i}">${v.name} (${v.lang})</option>`).join('');
+    const saved = localStorage.voiceName;
+    selectedVoice =
+      voices.find(v => v.name === saved) ||
+      voices.find(v => /jamaic|caribbean|patois/i.test(v.name)) ||
+      voices.find(v => /daniel|arthur|google uk english male/i.test(v.name)) ||
+      voices.find(v => /en-GB/i.test(v.lang)) || voices[0] || null;
+    if(selectedVoice) sel.value = voices.indexOf(selectedVoice);
+  }
+  if(synth){ synth.onvoiceschanged = loadVoices; loadVoices(); }
+
+  function unlockTTS(){ if(ttsUnlocked || !synth) return; ttsUnlocked = true;
+    try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }catch(e){} }
+  document.addEventListener('pointerdown', unlockTTS);
+
+  function speak(text){
+    if(!voiceOn || !synth || !text) return;
+    try{
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(patoisOn ? patois(text) : text);
+      if(selectedVoice) u.voice = selectedVoice;
+      u.rate = 0.92; u.pitch = 0.8;
+      synth.speak(u);
+    }catch(e){}
+  }
+
   /* ---------- render ---------- */
   function renderPlayers(){
     const ul = $('#playerList'); ul.innerHTML='';
@@ -247,8 +296,9 @@
     $('#againBtn').classList.remove('hide');
     $('#victimName').textContent=name;
     const r=$('#roastText'); r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse');
-    r.textContent=roastFor(name, level(), style);
+    const line=roastFor(name, level(), style); r.textContent=line;
     addScore(name); airhorn(); buzz([40,30,80]); flash(); confetti();
+    setTimeout(()=>speak(line), 320);
   }
 
   function spin(){
@@ -286,8 +336,9 @@
     battle.turn++;
     $('#bVictim').textContent=who;
     const r=$('#bRoast'); r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse');
-    r.textContent=roastFor(who, level(), style);
+    const line=roastFor(who, level(), style); r.textContent=line;
     buzz([30,20,60]); airhorn(); flash();
+    setTimeout(()=>speak(line), 320);
   }
 
   /* ---------- wire up ---------- */
@@ -306,7 +357,22 @@
   $('#bNextBtn').onclick=battleFire;
   $('#backBtn').onclick=showSetup;
   $('#ouchBtn').onclick=()=>{ confetti(); airhorn(); buzz([60,40,120]); };
-  $('#mehBtn').onclick=()=>{ buzz(20); $('#roastText').textContent='Tough crowd. '+roastFor(currentVictim, level(), style); };
+  $('#mehBtn').onclick=()=>{ buzz(20); const line='Tough crowd. '+roastFor(currentVictim, level(), style); $('#roastText').textContent=line; speak(line); };
+  $('#sayBtn').onclick=()=>{ speak($('#roastText').textContent); };
+
+  // voice controls
+  function setVoiceState(){ $('#voiceState').textContent = voiceOn ? 'On' : 'Muted';
+    $('#voiceSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on', (b.dataset.voice==='on')===voiceOn)); }
+  $('#voiceSeg').querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{ voiceOn = b.dataset.voice==='on'; localStorage.voiceOn = voiceOn?'on':'off';
+      if(!voiceOn && synth) synth.cancel(); setVoiceState();
+      if(voiceOn){ unlockTTS(); speak('Yeah man, mi ready fi roast.'); } };
+  });
+  setVoiceState();
+  $('#voiceSel').onchange=e=>{ selectedVoice=voices[+e.target.value]||null;
+    localStorage.voiceName=selectedVoice?selectedVoice.name:''; unlockTTS(); speak('Test test, dis di voice.'); };
+  $('#patoisChk').checked = patoisOn;
+  $('#patoisChk').onchange=e=>{ patoisOn=e.target.checked; localStorage.patoisOn=patoisOn?'on':'off'; };
   $('#winA').onclick=()=>{ confetti(); airhorn(); $('#bRoast').textContent='🏆 '+battle.a+' takes it. '+battle.b+' is still buffering.'; };
   $('#winB').onclick=()=>{ confetti(); airhorn(); $('#bRoast').textContent='🏆 '+battle.b+' takes it. '+battle.a+' is still buffering.'; };
 
