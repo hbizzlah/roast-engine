@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Roast Engine">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+<title>🔥 Roast Engine</title>
+<style>
+  :root{
+    --bg:#0d0b1f; --bg2:#171338; --card:#1e1a45; --card2:#272160;
+    --accent:#ff4d6d; --accent2:#ffb13d; --hot:#ff7a1a;
+    --text:#f4f1ff; --muted:#9a93c7; --good:#3ddc97;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(120% 120% at 50% 0%,#241a55 0%,var(--bg) 55%);
+    color:var(--text); min-height:100%;
+    padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px);
+    overflow-x:hidden;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  h1{font-size:30px;text-align:center;margin:14px 0 2px;letter-spacing:-.5px}
+  h1 .fire{filter:drop-shadow(0 0 10px var(--hot))}
+  .tag{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
+  .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid #ffffff14;
+    border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 14px 40px #0006}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 8px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  input[type=text]{width:100%;background:#0e0b27;border:1px solid #ffffff1f;color:var(--text);
+    font-size:17px;padding:13px 14px;border-radius:14px;outline:none}
+  input[type=text]:focus{border-color:var(--accent)}
+  .row{display:flex;gap:8px}
+  button{font-family:inherit;font-weight:700;border:0;cursor:pointer;color:#fff;
+    border-radius:14px;transition:transform .06s ease,filter .15s ease}
+  button:active{transform:scale(.96)}
+  .btn-add{background:var(--accent);font-size:22px;width:54px;flex:0 0 54px;border-radius:14px}
+  .players{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:flex;align-items:center;gap:8px;background:#0e0b27;border:1px solid #ffffff1f;
+    padding:8px 8px 8px 14px;border-radius:999px;font-size:15px;font-weight:600}
+  .chip b{font-size:11px;color:var(--accent2);background:#ffb13d22;padding:2px 7px;border-radius:999px}
+  .chip .x{background:#ffffff14;width:24px;height:24px;border-radius:50%;font-size:14px;line-height:24px;padding:0}
+  .savagery{margin-top:4px}
+  .sav-val{float:right;color:var(--accent2);font-weight:800}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .big{width:100%;font-size:20px;padding:18px;margin-top:10px;
+    background:linear-gradient(90deg,var(--accent),var(--hot));box-shadow:0 8px 24px #ff4d6d44}
+  .ghost{background:#ffffff12;border:1px solid #ffffff1f}
+  .twocol{display:flex;gap:10px}
+  .twocol button{flex:1}
+  .hide{display:none!important}
+  /* stage */
+  #stage{text-align:center;min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+  .victim{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+  .victim b{display:block;font-size:34px;color:var(--accent2);margin-top:4px;letter-spacing:-.5px}
+  .roast{font-size:23px;line-height:1.35;font-weight:700;margin:22px 6px;min-height:120px;
+    display:flex;align-items:center;justify-content:center}
+  .reel{font-size:30px;font-weight:800;color:var(--accent2);height:42px}
+  .ouchbar{display:flex;gap:10px;justify-content:center;margin-top:6px}
+  .ouchbar button{font-size:15px;padding:11px 18px}
+  .scorettl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:6px 0 8px;text-align:center}
+  .score{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+  .score li{display:flex;justify-content:space-between;background:#0e0b27;padding:10px 14px;border-radius:12px;font-weight:600}
+  .score .pts{color:var(--accent2)}
+  .crown{color:var(--accent2)}
+  footer{text-align:center;color:#5d5689;font-size:11px;margin-top:8px}
+  .battle-vs{font-size:22px;font-weight:800;margin:10px 0}
+  .battle-vs span{color:var(--accent2)}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  .pulse{animation:pulse .5s ease}
+  @keyframes pulse{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <h1><span class="fire">🔥</span> Roast Engine</h1>
+  <p class="tag">Add the car. Pick a victim. No mercy.</p>
+
+  <!-- SETUP -->
+  <div id="setup">
+    <div class="card">
+      <label>Who's in the car?</label>
+      <div class="row">
+        <input type="text" id="nameInput" placeholder="Type a name…" autocomplete="off" enterkeyhint="done">
+        <button class="btn-add" id="addBtn">+</button>
+      </div>
+      <ul class="players" id="playerList"></ul>
+    </div>
+
+    <div class="card savagery">
+      <label>Savagery <span class="sav-val" id="savVal">Medium</span></label>
+      <input type="range" id="savagery" min="1" max="4" value="2" step="1">
+    </div>
+
+    <button class="big" id="spinBtn">🎡 Spin the Wheel</button>
+    <div class="twocol">
+      <button class="big ghost" id="quickBtn" style="background:#ffffff12;box-shadow:none">🎯 Just Roast Someone</button>
+      <button class="big ghost" id="battleBtn" style="background:#ffffff12;box-shadow:none">⚔️ Roast Battle</button>
+    </div>
+    <div class="card hide" id="scoreCard" style="margin-top:14px">
+      <p class="scorettl">🏆 Most Roasted</p>
+      <ul class="score" id="scoreList"></ul>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div id="play" class="hide">
+    <div class="card" id="stage">
+      <div id="reelWrap" class="hide"><div class="reel" id="reel"></div></div>
+      <div id="result" class="hide">
+        <div class="victim">Roasting<b id="victimName">—</b></div>
+        <div class="roast" id="roastText"></div>
+        <div class="ouchbar">
+          <button class="ghost" id="ouchBtn">😬 Ooooh +1</button>
+          <button class="ghost" id="mehBtn">😐 Weak</button>
+        </div>
+      </div>
+      <div id="battleStage" class="hide">
+        <div class="battle-vs"><span id="bA">A</span> vs <span id="bB">B</span></div>
+        <div class="victim">Roasting<b id="bVictim">—</b></div>
+        <div class="roast" id="bRoast"></div>
+      </div>
+    </div>
+
+    <button class="big" id="againBtn">🔥 Roast Again</button>
+    <div class="twocol" id="battleControls" style="display:none">
+      <button class="big" id="bNextBtn" style="box-shadow:none">↩️ Fire Back</button>
+    </div>
+    <button class="big ghost" id="backBtn" style="background:#ffffff12;box-shadow:none">⬅️ Back to Setup</button>
+    <div class="card hide" id="battleScoreCard">
+      <p class="scorettl">⚔️ Battle — tap the winner</p>
+      <div class="twocol">
+        <button class="ghost" id="winA">A wins</button>
+        <button class="ghost" id="winB">B wins</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Built for the road. Works offline. Roast responsibly. 🚗💨</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
