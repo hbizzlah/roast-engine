@@ -100,6 +100,11 @@
   .roast{font-size:24px;line-height:1.36;font-weight:800;margin:22px 6px;min-height:130px;
     display:flex;align-items:center;justify-content:center;text-shadow:0 2px 18px #0008}
   .reel{font-size:34px;font-weight:900;color:var(--accent2);height:46px;text-shadow:0 0 20px #ffb13d66}
+  .wheelBox{position:relative;width:min(320px,82vw);margin:8px auto 6px}
+  #wheel{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 14px 40px #0009,0 0 0 6px rgba(255,255,255,.08)}
+  .wheelPin{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;
+    border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid #fff;
+    filter:drop-shadow(0 3px 4px #000b)}
   .ouchbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
   .ouchbar button{font-size:15px;padding:12px 20px}
   .scorettl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:4px 0 10px;text-align:center}
@@ -174,7 +179,9 @@
   <!-- STAGE -->
   <div id="play" class="hide">
     <div class="card" id="stage">
-      <div id="reelWrap" class="hide"><div class="reel" id="reel"></div></div>
+      <div id="reelWrap" class="hide">
+        <div class="wheelBox"><div class="wheelPin"></div><canvas id="wheel" width="320" height="320"></canvas></div>
+      </div>
       <div id="result" class="hide">
         <div class="victim">Roasting<b id="victimName">—</b></div>
         <div class="roast" id="roastText"></div>

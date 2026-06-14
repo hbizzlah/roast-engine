@@ -301,20 +301,43 @@
     setTimeout(()=>speak(line), 320);
   }
 
+  const WHEEL_COLORS=['#ff3d6e','#ffb13d','#3ddc97','#a06bff','#ff6a1a','#36c5f0','#ff5ca2','#7ee787'];
+  function drawWheel(rot){
+    const c=$('#wheel'); if(!c) return; const x=c.getContext('2d');
+    const N=players.length, R=c.width/2, seg=2*Math.PI/N;
+    x.clearRect(0,0,c.width,c.height);
+    for(let i=0;i<N;i++){
+      const a0=rot+i*seg;
+      x.beginPath(); x.moveTo(R,R); x.arc(R,R,R-3,a0,a0+seg); x.closePath();
+      x.fillStyle=WHEEL_COLORS[i%WHEEL_COLORS.length]; x.fill();
+      x.strokeStyle='rgba(0,0,0,.22)'; x.lineWidth=2; x.stroke();
+      x.save(); x.translate(R,R); x.rotate(a0+seg/2);
+      x.textAlign='right'; x.fillStyle='#fff'; x.font='800 17px -apple-system,sans-serif';
+      x.shadowColor='#0008'; x.shadowBlur=3;
+      const nm=players[i]; x.fillText(nm.length>12?nm.slice(0,11)+'…':nm, R-16, 6);
+      x.restore();
+    }
+    x.beginPath(); x.arc(R,R,20,0,7); x.fillStyle='#0a0612'; x.fill();
+    x.lineWidth=3; x.strokeStyle='#fff'; x.stroke();
+  }
   function spin(){
     if(!needPlayers(1)) return;
     showStage();
     $('#result').classList.add('hide'); $('#battleStage').classList.add('hide');
     $('#reelWrap').classList.remove('hide'); $('#againBtn').classList.add('hide');
-    let ticks=0, total=18+Math.floor(Math.random()*8), delay=55;
-    (function roll(){
-      $('#reel').textContent=pick(players);
-      buzz(8);
-      ticks++;
-      if(ticks<total){ delay*= 1.09; setTimeout(roll, delay); }
-      else { const winner=pick(players); $('#reel').textContent='🎯 '+winner;
-        setTimeout(()=>{ $('#reelWrap').classList.add('hide'); deliver(winner); }, 550); }
-    })();
+    const N=players.length, seg=2*Math.PI/N, pointer=-Math.PI/2;
+    const w=Math.floor(Math.random()*N);
+    const finalRot = pointer - (w*seg + seg/2) + 2*Math.PI*(5 + Math.random()*2);
+    const dur=3300, t0=performance.now(); let lastSeg=-1;
+    drawWheel(0);
+    (function frame(now){
+      const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3), rot=finalRot*e;
+      drawWheel(rot);
+      const cur=Math.floor(((rot%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/seg);
+      if(cur!==lastSeg){ lastSeg=cur; buzz(6); }
+      if(p<1) requestAnimationFrame(frame);
+      else setTimeout(()=>{ $('#reelWrap').classList.add('hide'); deliver(players[w]); }, 450);
+    })(t0);
   }
 
   function quick(){ if(!needPlayers(1)) return; showStage(); $('#reelWrap').classList.add('hide'); deliver(pick(players)); }
